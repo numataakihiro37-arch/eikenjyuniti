@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英検準一級 重要英単語100</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --gold: #e8d87a;
+      --gold-mid: #c8a840;
+      --gold-dim: #b89a3e;
+      --text: #e8e0d0;
+      --muted: #8a8070;
+      --dim: #5a5448;
+      --surface: #0f0f18;
+      --border: rgba(255,255,255,0.06);
+      --green: #80e090;
+      --green-bg: rgba(80,180,100,0.15);
+      --green-border: rgba(80,180,100,0.5);
+      --red: #e08080;
+      --red-bg: rgba(200,80,80,0.15);
+      --red-border: rgba(200,80,80,0.5);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Georgia', 'Times New Roman', serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(180,140,60,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 90%, rgba(80,120,180,0.06) 0%, transparent 60%);
+      z-index: 0;
+    }
+
+    #app { position: relative; z-index: 1; width: 100%; max-width: 640px; }
+
+    /* ── SCREENS ── */
+    .screen { display: none; padding-top: 48px; }
+    .screen.active { display: block; }
+
+    /* ── TOP ── */
+    #top { text-align: center; }
+    .label {
+      font-size: 11px;
+      letter-spacing: 6px;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2rem, 7vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #e8d87a 0%, #c8a840 50%, #e8d87a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 36px;
+      line-height: 1.7;
+    }
+    .btn-start {
+      background: linear-gradient(135deg, var(--gold-mid), var(--gold));
+      border: none;
+      border-radius: 4px;
+      padding: 15px 52px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--bg);
+      cursor: pointer;
+      letter-spacing: 3px;
+      box-shadow: 0 0 28px rgba(200,168,64,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+    }
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 40px rgba(200,168,64,0.5);
+    }
+
+    /* word list */
+    .word-list-wrap { margin-top: 56px; text-align: left; }
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 16px;
+    }
+    .word-item {
+      padding: 8px 14px;
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .word-item .en { font-size: 13px; color: #d4c090; font-style: italic; }
+    .word-item .ja { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+
+    /* ── QUIZ ── */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .quiz-count { font-size: 13px; color: var(--dim); }
+    .quiz-count span { color: var(--gold); font-weight: 700; }
+    .progress-bar {
+      height: 2px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 1px;
+      margin-bottom: 36px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-mid), var(--gold));
+      border-radius: 1px;
+      transition: width 0.4s ease;
+    }
+    .question-card {
+      background: linear-gradient(135deg, rgba(200,168,64,0.08), rgba(200,168,64,0.03));
+      border: 1px solid rgba(200,168,64,0.2);
+      border-radius: 12px;
+      padding: 36px 28px;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .question-hint { font-size: 11px; letter-spacing: 4px; color: var(--dim); text-transform: uppercase; margin-bottom: 12px; }
+    .question-word { font-size: clamp(2rem, 7vw, 3rem); font-style: italic; color: var(--gold); letter-spacing: 0.02em; }
+    .question-example { font-size: 12px; color: #6a7a90; margin-top: 10px; line-height: 1.6; display: none; }
+    .question-example.show { display: block; }
+
+    .choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .choice-btn {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 8px;
+      padding: 13px 18px;
+      text-align: left;
+      font-size: 14px;
+      color: #c8c0b0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: inherit;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .choice-btn:not(.answered):hover {
+      background: rgba(200,168,64,0.08);
+      border-color: rgba(200,168,64,0.2);
+    }
+    .choice-btn.correct {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+    .choice-btn.wrong {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+    .choice-letter {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: var(--dim); flex-shrink: 0;
+    }
+    .btn-next {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--gold-mid), var(--gold));
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--bg);
+      cursor: pointer;
+      letter-spacing: 2px;
+      font-family: inherit;
+      display: none;
+    }
+    .btn-next.show { display: block; }
+
+    /* ── RESULT ── */
+    #result { text-align: center; }
+    .score-display {
+      font-size: clamp(3.5rem, 12vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .score-display.great { background: linear-gradient(135deg, #80e090, #40c060); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .score-display.mid   { background: linear-gradient(135deg, #e8d87a, #c8a840); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .score-display.low   { background: linear-gradient(135deg, #e08080, #c04040); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .score-msg { font-size: 14px; color: var(--muted); margin-bottom: 40px; }
+
+    .review-list { text-align: left; margin-bottom: 32px; }
+    .review-item {
+      background: rgba(255,255,255,0.02);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .review-item.ok  { background: rgba(80,180,100,0.07);  border-color: rgba(80,180,100,0.2); }
+    .review-item.ng  { background: rgba(200,80,80,0.07);   border-color: rgba(200,80,80,0.2); }
+    .review-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 16px;
+    }
+    .review-head .en { font-size: 16px; font-style: italic; color: var(--gold); }
+    .review-head .badge { font-size: 11px; color: var(--dim); margin-left: 8px; }
+    .review-head .arrow { font-size: 11px; color: var(--dim); }
+    .review-body {
+      display: none;
+      padding: 10px 16px 14px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .review-body.open { display: block; }
+    .review-body .correct-ans { color: #c8c0b0; margin-bottom: 3px; }
+    .review-body .wrong-ans   { color: #c07070; margin-bottom: 3px; }
+    .review-body .example     { color: #5a6070; font-size: 12px; }
+    .review-body span.lbl     { color: var(--dim); }
+
+    .result-btns { display: flex; gap: 12px; }
+    .btn-retry {
+      flex: 1; padding: 14px;
+      background: linear-gradient(135deg, var(--gold-mid), var(--gold));
+      border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 700; color: var(--bg);
+      cursor: pointer; letter-spacing: 2px; font-family: inherit;
+    }
+    .btn-top {
+      flex: 1; padding: 14px;
+      background: transparent;
+      border: 1px solid rgba(200,168,64,0.3); border-radius: 8px;
+      font-size: 14px; color: var(--gold-dim);
+      cursor: pointer; font-family: inherit; letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP -->
+  <div id="top" class="screen active">
+    <div class="label">英検準一級</div>
+    <h1>合否を分ける<br>重要英単語100</h1>
+    <p class="subtitle">英検準一級の試験で差がつく必須語彙100語から<br>ランダム10問出題されます</p>
+    <button class="btn-start" onclick="startQuiz()">START</button>
+
+    <div class="word-list-wrap">
+      <div class="label">収録単語一覧</div>
+      <div class="word-grid" id="wordGrid"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="screen">
+    <div class="quiz-header">
+      <div class="label" style="margin:0">英検準一級</div>
+      <div class="quiz-count"><span id="qNum">1</span> / 10</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="question-card">
+      <div class="question-hint">次の英単語の意味は？</div>
+      <div class="question-word" id="questionWord"></div>
+      <div class="question-example" id="questionExample"></div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">次の問題 →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="screen">
+    <div class="label">Result</div>
+    <div class="score-display" id="scoreDisplay"></div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <div class="label" style="text-align:left;margin-bottom:14px">復習カード（タップで答えを確認）</div>
+    <div class="review-list" id="reviewList"></div>
+    <div class="result-btns">
+      <button class="btn-retry" onclick="startQuiz()">もう一度挑戦</button>
+      <button class="btn-top"   onclick="showScreen('top')">単語一覧へ</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const WORDS = [
+  { word:"abolish",       meaning:"〜を廃止する",           example:"They voted to abolish the old law." },
+  { word:"acquaint",      meaning:"〜に知らせる・慣れさせる", example:"Please acquaint yourself with the rules." },
+  { word:"alleviate",     meaning:"〜を軽減する",           example:"This medicine can alleviate pain." },
+  { word:"ambiguous",     meaning:"曖昧な・多義的な",        example:"His statement was ambiguous." },
+  { word:"amplify",       meaning:"〜を増幅する・拡大する",   example:"The speaker amplified the sound." },
+  { word:"antagonize",    meaning:"〜を敵対させる",          example:"His remarks antagonized many people." },
+  { word:"apprehend",     meaning:"〜を逮捕する・理解する",   example:"Police apprehended the suspect." },
+  { word:"arduous",       meaning:"困難な・骨の折れる",       example:"It was an arduous journey." },
+  { word:"aspire",        meaning:"熱望する・目指す",         example:"She aspires to become a doctor." },
+  { word:"attain",        meaning:"〜を達成する・獲得する",   example:"He attained his goal at last." },
+  { word:"audacious",     meaning:"大胆な・向こう見ずな",     example:"It was an audacious plan." },
+  { word:"avert",         meaning:"〜をそらす・防ぐ",        example:"They averted a crisis." },
+  { word:"benevolent",    meaning:"慈悲深い・親切な",         example:"He was a benevolent leader." },
+  { word:"blatant",       meaning:"露骨な・ひどく明らかな",   example:"It was a blatant lie." },
+  { word:"bolster",       meaning:"〜を強化する・支持する",   example:"The news bolstered his confidence." },
+  { word:"breach",        meaning:"違反・突破口",            example:"They committed a breach of contract." },
+  { word:"candid",        meaning:"率直な・偏見のない",       example:"She gave a candid opinion." },
+  { word:"capitulate",    meaning:"降参する・屈服する",       example:"They finally capitulated to the demands." },
+  { word:"chronic",       meaning:"慢性的な・長期にわたる",   example:"He suffers from chronic back pain." },
+  { word:"coerce",        meaning:"〜を強制する",            example:"He was coerced into signing the document." },
+  { word:"coherent",      meaning:"首尾一貫した・明瞭な",     example:"Please give a coherent explanation." },
+  { word:"compel",        meaning:"〜を強いる・余儀なくさせる",example:"The evidence compelled him to confess." },
+  { word:"comply",        meaning:"従う・応じる",            example:"You must comply with the rules." },
+  { word:"concede",       meaning:"〜を認める・譲歩する",     example:"He conceded that he was wrong." },
+  { word:"condone",       meaning:"〜を大目に見る・黙認する", example:"We cannot condone such behavior." },
+  { word:"confiscate",    meaning:"〜を没収する",            example:"Police confiscated the illegal goods." },
+  { word:"conscientious", meaning:"良心的な・勤勉な",         example:"She is a conscientious worker." },
+  { word:"consecutive",   meaning:"連続した",                example:"They won five consecutive games." },
+  { word:"contemplate",   meaning:"〜をじっくり考える・熟考する",example:"He contemplated the decision for days." },
+  { word:"contemptuous",  meaning:"軽蔑的な・侮辱的な",       example:"She gave a contemptuous look." },
+  { word:"contradict",    meaning:"〜に矛盾する・反論する",   example:"His actions contradicted his words." },
+  { word:"controversial", meaning:"論争の的となる",           example:"It is a controversial topic." },
+  { word:"cultivate",     meaning:"〜を育てる・耕す",         example:"She cultivated a love of reading." },
+  { word:"cynical",       meaning:"冷笑的な・皮肉な",         example:"He was cynical about politics." },
+  { word:"deduce",        meaning:"〜を推論する・演繹する",    example:"He deduced the answer from the clues." },
+  { word:"defer",         meaning:"〜を延期する・従う",        example:"Let's defer the meeting until next week." },
+  { word:"defy",          meaning:"〜に反抗する・無視する",    example:"She defied authority." },
+  { word:"deliberate",    meaning:"意図的な・慎重な",          example:"It was a deliberate act." },
+  { word:"denounce",      meaning:"〜を非難する・告発する",    example:"He denounced the government's policy." },
+  { word:"deprive",       meaning:"〜を奪う・剥奪する",        example:"Lack of sleep deprives you of energy." },
+  { word:"deteriorate",   meaning:"悪化する・劣化する",        example:"His health deteriorated rapidly." },
+  { word:"deter",         meaning:"〜を思いとどまらせる",      example:"The fence deterred intruders." },
+  { word:"deviate",       meaning:"逸脱する・それる",          example:"Don't deviate from the plan." },
+  { word:"diligent",      meaning:"勤勉な・熱心な",            example:"She is a diligent student." },
+  { word:"discrepancy",   meaning:"食い違い・矛盾",            example:"There is a discrepancy in the report." },
+  { word:"dissent",       meaning:"異議・反対意見",            example:"There was strong dissent within the group." },
+  { word:"distinguish",   meaning:"〜を区別する・識別する",    example:"Can you distinguish the two?" },
+  { word:"eliminate",     meaning:"〜を排除する・取り除く",    example:"We must eliminate the risk." },
+  { word:"eloquent",      meaning:"雄弁な・表現豊かな",        example:"She gave an eloquent speech." },
+  { word:"embody",        meaning:"〜を具現化する・体現する",  example:"He embodies the spirit of the team." },
+  { word:"eminent",       meaning:"著名な・優れた",            example:"He is an eminent scientist." },
+  { word:"endeavor",      meaning:"努力する・試みる",          example:"We will endeavor to improve." },
+  { word:"endorse",       meaning:"〜を支持する・承認する",    example:"The committee endorsed the proposal." },
+  { word:"engulf",        meaning:"〜を飲み込む・包む",        example:"Flames engulfed the building." },
+  { word:"enrich",        meaning:"〜を豊かにする",            example:"Travel can enrich your life." },
+  { word:"eradicate",     meaning:"〜を根絶する",             example:"We aim to eradicate poverty." },
+  { word:"evade",         meaning:"〜を避ける・回避する",      example:"He tried to evade the question." },
+  { word:"exaggerate",    meaning:"〜を誇張する",             example:"Don't exaggerate the situation." },
+  { word:"exploit",       meaning:"〜を利用する・搾取する",    example:"They exploited natural resources." },
+  { word:"exquisite",     meaning:"精巧な・非常に美しい",      example:"She wore an exquisite dress." },
+  { word:"fabricate",     meaning:"〜を捏造する・製造する",    example:"He fabricated the story." },
+  { word:"facilitate",    meaning:"〜を促進する・容易にする",  example:"Technology facilitates communication." },
+  { word:"flourish",      meaning:"繁栄する・生き生きとする",  example:"Business is flourishing." },
+  { word:"fluctuate",     meaning:"変動する・上下する",        example:"Prices fluctuate daily." },
+  { word:"forfeit",       meaning:"〜を没収される・失う",      example:"He forfeited his right to appeal." },
+  { word:"formidable",    meaning:"手ごわい・恐ろしい",        example:"They faced a formidable opponent." },
+  { word:"foster",        meaning:"〜を育てる・促進する",      example:"Parents foster children's creativity." },
+  { word:"grievous",      meaning:"深刻な・重大な",            example:"It was a grievous mistake." },
+  { word:"hamper",        meaning:"〜を妨げる・邪魔する",      example:"Bad weather hampered the rescue." },
+  { word:"hostile",       meaning:"敵対的な・不友好な",        example:"The crowd was hostile." },
+  { word:"impede",        meaning:"〜を妨げる・遅らせる",      example:"Traffic impeded our progress." },
+  { word:"implicit",      meaning:"暗黙の・潜在的な",          example:"There was implicit agreement." },
+  { word:"incentive",     meaning:"動機・奨励金",              example:"He needed an incentive to work." },
+  { word:"indispensable", meaning:"不可欠な",                  example:"Water is indispensable for life." },
+  { word:"inevitable",    meaning:"避けられない・必然的な",     example:"Change is inevitable." },
+  { word:"infer",         meaning:"〜を推論する・示唆する",     example:"We can infer the conclusion from the data." },
+  { word:"inhibit",       meaning:"〜を抑制する・妨げる",      example:"Fear inhibited his performance." },
+  { word:"innate",        meaning:"生まれつきの・固有の",       example:"She has an innate talent for music." },
+  { word:"jeopardize",    meaning:"〜を危険にさらす",          example:"His actions jeopardized the mission." },
+  { word:"justify",       meaning:"〜を正当化する",            example:"Can you justify your decision?" },
+  { word:"lenient",       meaning:"寛大な・甘い",              example:"The judge was lenient with him." },
+  { word:"lucrative",     meaning:"利益になる・もうかる",       example:"It was a lucrative business deal." },
+  { word:"manifest",      meaning:"〜を明示する・現れる",       example:"Symptoms may manifest later." },
+  { word:"meticulous",    meaning:"細心の注意を払う",           example:"She was meticulous about her work." },
+  { word:"mitigate",      meaning:"〜を緩和する・軽減する",     example:"Measures to mitigate the damage." },
+  { word:"mundane",       meaning:"平凡な・日常的な",           example:"He was tired of mundane tasks." },
+  { word:"negligent",     meaning:"怠慢な・不注意な",           example:"He was negligent in his duties." },
+  { word:"notion",        meaning:"概念・考え方",               example:"I have no notion of what happened." },
+  { word:"obsolete",      meaning:"時代遅れの・廃れた",         example:"That technology is now obsolete." },
+  { word:"ominous",       meaning:"不吉な・前兆の悪い",         example:"There were ominous signs." },
+  { word:"oppress",       meaning:"〜を抑圧する",              example:"The regime oppressed its citizens." },
+  { word:"paramount",     meaning:"最も重要な・最高の",          example:"Safety is of paramount importance." },
+  { word:"perceive",      meaning:"〜を知覚する・理解する",      example:"How do you perceive the situation?" },
+  { word:"perplex",       meaning:"〜を当惑させる",             example:"The question perplexed everyone." },
+  { word:"persevere",     meaning:"根気よく続ける・辛抱する",    example:"You must persevere despite difficulties." },
+  { word:"pragmatic",     meaning:"実用的な・実際的な",          example:"She took a pragmatic approach." },
+  { word:"precipitate",   meaning:"〜を引き起こす・促進させる",  example:"The incident precipitated a crisis." },
+  { word:"profound",      meaning:"深い・深遠な",               example:"It had a profound effect on him." },
+  { word:"reinforce",     meaning:"〜を強化する・補強する",      example:"Evidence reinforces the theory." },
+  { word:"relinquish",    meaning:"〜を手放す・放棄する",        example:"He relinquished control of the company." },
+  { word:"remedy",        meaning:"治療法・解決策",              example:"There is no easy remedy for this." },
+  { word:"resilient",     meaning:"回復力のある・弾力のある",    example:"Children are remarkably resilient." },
+  { word:"scrutinize",    meaning:"〜を精査する・詳しく調べる",  example:"They scrutinized the data carefully." },
+  { word:"skeptical",     meaning:"懐疑的な・疑い深い",          example:"She was skeptical about the claim." },
+  { word:"suppress",      meaning:"〜を抑制する・鎮圧する",      example:"He suppressed his anger." },
+  { word:"trivial",       meaning:"些細な・重要でない",          example:"Don't worry about trivial matters." },
+  { word:"vulnerable",    meaning:"傷つきやすい・脆弱な",        example:"Children are vulnerable to disease." },
+];
+
+const TOTAL = 10;
+let questions = [], current = 0, score = 0, answers = [], answered = false;
+
+// ── helpers ──
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── word list ──
+(function buildWordList() {
+  const grid = document.getElementById('wordGrid');
+  WORDS.forEach(w => {
+    const div = document.createElement('div');
+    div.className = 'word-item';
+    div.innerHTML = `<span class="en">${w.word}</span><span class="ja">${w.meaning}</span>`;
+    grid.appendChild(div);
+  });
+})();
+
+// ── quiz ──
+function startQuiz() {
+  questions = shuffle(WORDS).slice(0, TOTAL).map(w => ({
+    word: w,
+    choices: shuffle([w, ...shuffle(WORDS.filter(x => x.word !== w.word)).slice(0, 3)])
+  }));
+  current = 0; score = 0; answers = [];
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('qNum').textContent = current + 1;
+  document.getElementById('progressFill').style.width = (current / TOTAL * 100) + '%';
+  document.getElementById('questionWord').textContent = q.word.word;
+  const ex = document.getElementById('questionExample');
+  ex.textContent = '例文: ' + q.word.example;
+  ex.classList.remove('show');
+
+  const btnNext = document.getElementById('btnNext');
+  btnNext.classList.remove('show');
+  btnNext.textContent = current + 1 >= TOTAL ? '結果を見る →' : '次の問題 →';
+
+  const container = document.getElementById('choices');
+  container.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.choices.forEach((choice, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-letter">${labels[i]}</span>${choice.meaning}`;
+    btn.onclick = () => selectAnswer(choice, btn, q);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(choice, btn, q) {
+  if (answered) return;
+  answered = true;
+  const correct = choice.word === q.word.word;
+  if (correct) score++;
+  answers.push({ question: q.word, chosen: choice, correct });
+
+  document.getElementById('questionExample').classList.add('show');
+  document.getElementById('btnNext').classList.add('show');
+
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.classList.add('answered');
+    const txt = b.querySelector('.choice-letter').nextSibling
+      ? b.textContent.replace(/^[A-D]/, '').trim()
+      : '';
+  });
+
+  // Mark all buttons
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    const bText = b.innerText.replace(/^[A-D]\s*/, '').trim();
+    if (bText === q.word.meaning) {
+      b.classList.add('correct');
+      b.querySelector('.choice-letter').textContent = '✓';
+    } else if (b === btn && !correct) {
+      b.classList.add('wrong');
+      b.querySelector('.choice-letter').textContent = '✗';
+    }
+  });
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= TOTAL) { showResult(); return; }
+  renderQuestion();
+}
+
+// ── result ──
+function showResult() {
+  showScreen('result');
+  document.getElementById('progressFill').style.width = '100%';
+
+  const sd = document.getElementById('scoreDisplay');
+  sd.innerHTML = `${score}<span style="font-size:0.4em">/${TOTAL}</span>`;
+  sd.className = 'score-display ' + (score >= 8 ? 'great' : score >= 5 ? 'mid' : 'low');
+
+  const msgs = ['📖 基礎固めが必要です。単語帳を活用しましょう', '📚 まだ伸びしろあり。復習を続けましょう', '🏆 合格圏内！素晴らしい語彙力です'];
+  document.getElementById('scoreMsg').textContent = score >= 8 ? msgs[2] : score >= 5 ? msgs[1] : msgs[0];
+
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  answers.forEach((a, i) => {
+    const item = document.createElement('div');
+    item.className = 'review-item ' + (a.correct ? 'ok' : 'ng');
+
+    const head = document.createElement('div');
+    head.className = 'review-head';
+    head.innerHTML = `<div><span class="en">${a.question.word}</span><span class="badge">${a.correct ? '✓ 正解' : '✗ 不正解'}</span></div><span class="arrow">▼</span>`;
+
+    const body = document.createElement('div');
+    body.className = 'review-body';
+    body.innerHTML = `<div class="correct-ans"><span class="lbl">正解：</span>${a.question.meaning}</div>`
+      + (!a.correct ? `<div class="wrong-ans"><span class="lbl">あなたの回答：</span>${a.chosen.meaning}</div>` : '')
+      + `<div class="example">例文: ${a.question.example}</div>`;
+
+    head.onclick = () => {
+      const open = body.classList.toggle('open');
+      head.querySelector('.arrow').textContent = open ? '▲' : '▼';
+    };
+
+    item.appendChild(head);
+    item.appendChild(body);
+    list.appendChild(item);
+  });
+}
+</script>
+</body>
+</html>
